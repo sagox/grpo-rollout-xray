@@ -1,0 +1,133 @@
+name: "GRPO Rollout X-Ray Check & Diff"
+description: "Diff or gate GRPO/RLVR rollouts in CI: catch dead std==0 groups, length-hacking & truncation."
+author: "sagox"
+branding:
+  icon: "bar-chart-2"
+  color: "blue"
+
+inputs:
+  rollout-path:
+    description: "Path to GRPO/RLVR rollout JSONL or JSON dump (verl, TRL, OpenRLHF, or Generic)"
+    required: false
+  before-path:
+    description: "Baseline rollout snapshot for step/checkpoint diffing"
+    required: false
+  after-path:
+    description: "Candidate rollout snapshot for step/checkpoint diffing"
+    required: false
+  min-active-groups:
+    description: "Minimum percentage of groups with std(reward) > 0 (check mode)"
+    required: false
+  max-truncation-pct:
+    description: "Maximum percentage of length-truncated rollouts (check mode)"
+    required: false
+  max-degen-pct:
+    description: "Maximum percentage of collapsed/degenerate groups (check mode)"
+    required: false
+  fail-on-regression:
+    description: "Fail diff if active gradient-bearing groups drop by more than this many percentage points"
+    required: false
+    default: "10"
+  version:
+    description: "grpo-rollout-xray release tag to run (or 'latest')"
+    required: false
+    default: "v0.1.0"
+  comment-pr:
+    description: "Post a summary comment when running on pull_request with GITHUB_TOKEN"
+    required: false
+    default: "false"
+  github-token:
+    description: "Optional token for PR comments (defaults to github.token)"
+    required: false
+    default: ""
+
+outputs:
+  report-markdown:
+    description: "Generated Markdown summary report"
+    value: ${{ steps.run.outputs.report_markdown }}
+  share-url:
+    description: "Zero-upload #rollout= playground URL for the analyzed/after snapshot"
+    value: ${{ steps.run.outputs.share_url }}
+  exit-code:
+    description: "Exit code returned by grpo-rollout-xray (0 = pass, 2 = gate/regression failed)"
+    value: ${{ steps.run.outputs.exit_code }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install grpo-rollout-xray binary
+      shell: bash
+      run: |
+        set -euo pipefail
+        ARCH="$(uname -m)"
+        OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
+        case "${OS}-${ARCH}" in
+          linux-x86_64) TARGET="x86_64-unknown-linux-gnu" ;;
+          linux-aarch64|linux-arm64) TARGET="aarch64-unknown-linux-gnu" ;;
+          darwin-x86_64) TARGET="x86_64-apple-darwin" ;;
+          darwin-arm64) TARGET="aarch64-apple-darwin" ;;
+          *) echo "Unsupported runner ${OS}-${ARCH}" >&2; exit 1 ;;
+        esac
+        TAG="${{ inputs.version }}"
+        if [ "$TAG" = "latest" ]; then
+          BASE="https://github.com/sagox/grpo-rollout-xray/releases/latest/download"
+        else
+          BASE="https://github.com/sagox/grpo-rollout-xray/releases/download/${TAG}"
+        fi
+        TMP_DIR="$(mktemp -d)"
+        ARCHIVE="grpo-rollout-xray-${TARGET}.tar.gz"
+        curl -fsSL "${BASE}/${ARCHIVE}" -o "${TMP_DIR}/${ARCHIVE}"
+        curl -fsSL "${BASE}/sha256sums.txt" -o "${TMP_DIR}/sha256sums.txt"
+        (cd "$TMP_DIR" && grep " ${ARCHIVE}$" sha256sums.txt | sha256sum -c -)
+        tar -xzf "${TMP_DIR}/${ARCHIVE}" -C "$TMP_DIR"
+        install -m 0755 "${TMP_DIR}/grpo-rollout-xray" /usr/local/bin/grpo-rollout-xray 2>/dev/null || {
+          mkdir -p "$HOME/.local/bin"
+          install -m 0755 "${TMP_DIR}/grpo-rollout-xray" "$HOME/.local/bin/grpo-rollout-xray"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        }
+
+    - name: Run grpo-rollout-xray
+      id: run
+      shell: bash
+      run: |
+        set -uo pipefail
+        export PATH="$HOME/.local/bin:$PATH"
+        OUT_MD="$(mktemp)"
+        RC=0
+
+        if [ -n "${{ inputs.before-path }}" ] && [ -n "${{ inputs.after-path }}" ]; then
+          grpo-rollout-xray diff "${{ inputs.before-path }}" "${{ inputs.after-path }}" \
+            --format markdown \
+            --fail-on-regression "${{ inputs.fail-on-regression }}" \
+            --share-url > "$OUT_MD" || RC=$?
+        elif [ -n "${{ inputs.rollout-path }}" ]; then
+          ARGS=("check" "${{ inputs.rollout-path }}" "--format" "markdown")
+          [ -n "${{ inputs.min-active-groups }}" ] && ARGS+=("--min-active-groups" "${{ inputs.min-active-groups }}")
+          [ -n "${{ inputs.max-truncation-pct }}" ] && ARGS+=("--max-truncation-pct" "${{ inputs.max-truncation-pct }}")
+          [ -n "${{ inputs.max-degen-pct }}" ] && ARGS+=("--max-degen-pct" "${{ inputs.max-degen-pct }}")
+          grpo-rollout-xray "${ARGS[@]}" > "$OUT_MD" || RC=$?
+        else
+          echo "Provide either rollout-path or both before-path and after-path." >&2
+          exit 1
+        fi
+
+        cat "$OUT_MD" >> "$GITHUB_OUTPUT" || true
+        cat "$OUT_MD" >> "$GITHUB_STEP_SUMMARY"
+
+        {
+          echo "exit_code=$RC"
+          echo "report_markdown<<__GRPO_XRAY_EOF__"
+          cat "$OUT_MD"
+          echo "__GRPO_XRAY_EOF__"
+        } > "$GITHUB_OUTPUT"
+
+        SHARE_URL="$(grep -oE 'https://sagox\.github\.io/grpo-rollout-xray/#rollout=[A-Za-z0-9_-]+' "$OUT_MD" | head -n1 || true)"
+        echo "share_url=$SHARE_URL" >> "$GITHUB_OUTPUT"
+
+        if [ "${{ inputs.comment-pr }}" = "true" ] && [ -n "${{ inputs.github-token }}" ] && [ "${{ github.event_name }}" = "pull_request" ]; then
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file "$OUT_MD" || true
+        fi
+
+        exit "$RC"
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}

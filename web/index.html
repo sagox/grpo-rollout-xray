@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';" />
+  <title>grpo-rollout-xray — Zero-Upload GRPO/RLVR Rollout Forensics</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">grpo-rollout-xray</span>
+      <span class="pill" id="wasm-status">Loading Rust-WASM…</span>
+    </div>
+    <div class="actions">
+      <div class="mode-switch" role="tablist" aria-label="Mode">
+        <button id="mode-analyze" class="tab active" type="button">Analyze &amp; Chart</button>
+        <button id="mode-diff" class="tab" type="button">Step Diff</button>
+      </div>
+      <button id="btn-share" class="btn secondary" type="button" title="Copy #rollout= URL fragment (never touches a server)">Copy #rollout= Link</button>
+      <button id="btn-theme" class="btn secondary" type="button" aria-label="Toggle theme">Theme</button>
+      <a class="btn ghost" href="https://github.com/sagox/grpo-rollout-xray" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="presets">
+      <span class="label">Presets:</span>
+      <button class="chip" type="button" data-preset="verl-collapse">verl Dead-Group Collapse</button>
+      <button class="chip" type="button" data-preset="verl-diff">Step 120 vs Step 240 Diff</button>
+      <button class="chip" type="button" data-preset="trl-length">TRL Length-Hacking (Grouped)</button>
+      <button class="chip" type="button" data-preset="verl-healthy">Healthy Balanced RLVR Batch</button>
+    </section>
+
+    <section class="input-grid" id="input-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 id="primary-input-title">Paste GRPO/RLVR Rollout JSONL / JSON (verl, TRL, OpenRLHF)</h2>
+          <span class="hint">100% local in browser RAM · connect-src 'none'</span>
+        </div>
+        <textarea id="rollout-input" spellcheck="false" placeholder="Paste verl .jsonl, TRL grouped completions JSONL, OpenRLHF rollout logs, or JSON array..."></textarea>
+      </div>
+      <div class="panel hidden" id="diff-panel">
+        <div class="panel-head">
+          <h2>After Snapshot (Candidate Step)</h2>
+          <span class="hint">Compare effective std&gt;0 groups, truncation &amp; collapse</span>
+        </div>
+        <textarea id="rollout-after-input" spellcheck="false" placeholder="Paste candidate rollout JSONL to compare against baseline..."></textarea>
+      </div>
+    </section>
+
+    <section class="summary-bar" id="summary-bar"></section>
+
+    <section class="panel" id="chart-panel">
+      <div class="panel-head">
+        <h2>Group Advantage Utilization &amp; Length-Reward Scatter</h2>
+        <div class="head-actions">
+          <button id="btn-download-svg" class="btn secondary small" type="button">Download SVG</button>
+        </div>
+      </div>
+      <div id="chart-container" class="chart-container"></div>
+    </section>
+
+    <section class="results-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Diagnostics &amp; Collapse Alerts</h2>
+        </div>
+        <div id="diagnostics-list" class="list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Priority Prompt Groups</h2>
+        </div>
+        <div id="groups-list" class="list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>grpo-rollout-xray runs the exact Rust core compiled to WebAssembly. Zero GPUs, zero telemetry, zero uploads.</span>
+    <span><a href="https://github.com/sagox/grpo-rollout-xray#limitations--non-goals" target="_blank" rel="noopener noreferrer">Limitations &amp; Non-Goals</a></span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

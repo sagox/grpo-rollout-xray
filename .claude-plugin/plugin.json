@@ -1,0 +1,14 @@
+{
+  "name": "grpo-rollout-xray",
+  "version": "0.1.0",
+  "description": "Zero-GPU offline GRPO/RLVR rollout forensics for verl, TRL, and OpenRLHF: detect dead std(reward)==0 advantage groups, length-hacking, format-vs-accuracy decoupling, and degeneration collapse.",
+  "author": {
+    "name": "sagox",
+    "url": "https://github.com/sagox"
+  },
+  "repository": "https://github.com/sagox/grpo-rollout-xray",
+  "license": "MIT",
+  "keywords": ["grpo", "rlvr", "verl", "trl", "openrlhf", "rollout", "reinforcement-learning", "mcp"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

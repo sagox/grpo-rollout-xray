@@ -1,0 +1,8 @@
+[package]
+name = "grpo-rollout-xray-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Zero-dependency Rust core for offline GRPO/RLVR rollout forensics (verl, TRL, OpenRLHF)"
+
+[dependencies]

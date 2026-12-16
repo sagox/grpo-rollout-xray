@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "grpo-rollout-xray": {
+      "command": "grpo-rollout-xray",
+      "args": ["mcp"]
+    }
+  }
+}

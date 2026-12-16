@@ -1,0 +1,13 @@
+[package]
+name = "grpo-rollout-xray-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Zero-GPU CLI and offline MCP server for GRPO/RLVR rollout forensics"
+
+[[bin]]
+name = "grpo-rollout-xray"
+path = "src/main.rs"
+
+[dependencies]
+grpo-rollout-xray-core = { path = "../grpo-rollout-xray-core" }
