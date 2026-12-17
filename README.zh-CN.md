@@ -1,4 +1,6 @@
 # grpo-rollout-xray
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-sagox-grpo-rollout-xray-3b65c12e/badge.svg)](https://www.tensorblock.co/mcp/servers/github-sagox-grpo-rollout-xray-3b65c12e)
+
 
 **559 KB 单文件、零 GPU、零外部依赖的 GRPO / RLVR 离线 Rollout 诊断工具（支持 `verl`、`TRL`、`OpenRLHF`、`OpenPipe/ART`）——毫秒级定位 `std(reward)==0` 死组梯度消失、长度刷分（Length-Hacking）、格式与准确率脱节及截断崩溃。**
 
