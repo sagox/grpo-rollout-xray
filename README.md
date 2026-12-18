@@ -1,4 +1,6 @@
 # grpo-rollout-xray
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-sagox-grpo-rollout-xray-3b65c12e/badge.svg)](https://www.tensorblock.co/mcp/servers/github-sagox-grpo-rollout-xray-3b65c12e)
+
 
 **559 KB single-binary, zero-GPU, zero-dependency offline X-Ray for GRPO and RLVR rollout dumps (`verl`, `TRL`, `OpenRLHF`, `OpenPipe/ART`) — catch dead `std(reward)==0` advantage groups, length-hacking, format-vs-accuracy decoupling, and truncation collapse in milliseconds.**
 
