@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none';" />
   <title>grpo-rollout-xray — Zero-Upload GRPO/RLVR Rollout Forensics</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -37,7 +37,7 @@
       <div class="panel">
         <div class="panel-head">
           <h2 id="primary-input-title">Paste GRPO/RLVR Rollout JSONL / JSON (verl, TRL, OpenRLHF)</h2>
-          <span class="hint">100% local in browser RAM · connect-src 'none'</span>
+          <span class="hint">100% local in browser RAM · connect-src 'self'</span>
         </div>
         <textarea id="rollout-input" spellcheck="false" placeholder="Paste verl .jsonl, TRL grouped completions JSONL, OpenRLHF rollout logs, or JSON array..."></textarea>
       </div>
