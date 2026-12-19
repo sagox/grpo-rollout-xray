@@ -25,7 +25,7 @@ brew install sagox/tap/grpo-rollout-xray
 | `1,000` 条 rollout（125 组） | **14.48 ms** | **69,076 rollouts/s** | 49.98 ms（快 **3.45x**） | **$0.00** |
 | `10,000` 条 rollout（1,250 组） | **116.23 ms** | **86,033 rollouts/s** | 138.87 ms（快 **1.19x**） | **$0.00** |
 | `50,000` 条 rollout（6,250 组） | **574.66 ms** | **87,008 rollouts/s** | 578.77 ms（快 **1.01x**） | **$0.00** |
-| 浏览器 WASM 沙盒（`connect-src 'none'`） | **< 5 ms** | 浏览器本地内存 | 零安装 | **$0.00** |
+| 浏览器 WASM 沙盒（`connect-src 'self'`） | **< 5 ms** | 浏览器本地内存 | 零安装 | **$0.00** |
 
 ## 核心功能
 

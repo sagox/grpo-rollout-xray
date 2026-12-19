@@ -25,7 +25,7 @@ In Group Relative Policy Optimization (GRPO) and RLVR post-training, whenever al
 | `1,000` rollouts (125 groups) | **14.48 ms** | **69,076 rollouts/s** | 49.98 ms (**3.45x** faster) | **$0.00** |
 | `10,000` rollouts (1,250 groups) | **116.23 ms** | **86,033 rollouts/s** | 138.87 ms (**1.19x** faster) | **$0.00** |
 | `50,000` rollouts (6,250 groups) | **574.66 ms** | **87,008 rollouts/s** | 578.77 ms (**1.01x** faster) | **$0.00** |
-| Browser WASM Playground (`connect-src 'none'`) | **< 5 ms** | Client RAM | No install | **$0.00** |
+| Browser WASM Playground (`connect-src 'self'`) | **< 5 ms** | Client RAM | No install | **$0.00** |
 
 *Note: Rust computes full group `std(reward)`, length-reward Pearson `r`, p95 tokens, `<think>` share, sub-reward decoupling, and 5-gram loop detection; the Python baseline only groups rewards without text diagnostics.*
 
@@ -88,7 +88,7 @@ grpo-rollout-xray chart fixtures/verl_dead_collapse.jsonl > rollout-xray.svg
 
 ### 2. Zero-Upload Rust-WASM Playground
 
-Open [https://sagox.github.io/grpo-rollout-xray/](https://sagox.github.io/grpo-rollout-xray/) to inspect sensitive rollout dumps directly in browser RAM (`Content-Security-Policy: connect-src 'none'`). Share snapshots across your team via `#rollout=...` URL fragments that never touch a server.
+Open [https://sagox.github.io/grpo-rollout-xray/](https://sagox.github.io/grpo-rollout-xray/) to inspect sensitive rollout dumps directly in browser RAM (`Content-Security-Policy: connect-src 'self'`). Share snapshots across your team via `#rollout=...` URL fragments that never touch a server.
 
 ### 3. Offline MCP Server (`grpo-rollout-xray mcp`) & Claude Plugin
 
